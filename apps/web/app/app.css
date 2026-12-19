@@ -9,7 +9,9 @@
   place-items: center;
   padding: 24px;
   color: #243329;
-  background: radial-gradient(ellipse at 50% 0%, #e0ead4, #f4f5ee 65%);
+  background:
+    radial-gradient(ellipse at 50% 0%, #e7eee0, transparent 48%),
+    #f6f7f2;
   font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -23,26 +25,89 @@
 }
 
 .language-welcome-card {
-  width: min(100%, 460px);
+  position: relative;
+  z-index: 1;
+  width: min(100%, 480px);
   padding: 38px;
   border: 1px solid #dce5d5;
   border-radius: 24px;
-  background: rgba(255, 255, 255, .94);
-  box-shadow: 0 24px 70px rgba(40, 63, 40, .12);
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 18px 54px rgba(40, 63, 40, .09);
   text-align: center;
+  backdrop-filter: blur(9px);
 }
 
-.language-welcome-mark { font-size: 38px; }
+.language-welcome-mark { display: grid; width: 54px; height: 54px; place-items: center; margin: 0 auto 8px; border-radius: 17px; color: #3d6947; background: #edf4e8; }
 .language-welcome-kicker { margin: 12px 0 6px; color: #527447; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .language-welcome-card h1 { margin: 0; font-size: clamp(25px, 6vw, 32px); }
 .language-welcome-hint { margin: 10px 0 24px; color: #687469; }
+.language-welcome-intro { margin: 9px 0 0; color: #778173; font-size: 14px; line-height: 1.5; }
 .language-welcome-options { display: grid; gap: 10px; }
 .language-welcome-options button { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 12px 16px; border: 1px solid #dce5d5; border-radius: 13px; color: #294333; background: #fbfcf8; text-align: left; cursor: pointer; }
 .language-welcome-options button:hover, .language-welcome-options button:focus-visible { border-color: #66865d; background: #f1f6ed; outline: 2px solid #66865d; outline-offset: 2px; }
 .language-welcome-options button strong { font-size: 17px; }
 .language-welcome-options button span { color: #718071; font-size: 13px; }
 
-@media (max-width: 480px) { .language-welcome-card { padding: 28px 20px; } }
+.post-language-welcome { background: radial-gradient(ellipse at 50% 18%, #fff2d1 0, #e9f0e1 43%, #f3f5ee 100%); }
+.post-language-card { width: min(100%, 640px); padding: clamp(20px, 4vw, 34px); }
+.post-language-card .language-welcome-kicker { margin-top: 3px; letter-spacing: .08em; }
+.post-language-card h1 { max-width: 440px; margin: 0 auto; font-size: clamp(25px, 5vw, 34px); line-height: 1.2; }
+.post-language-card .language-welcome-intro { max-width: 400px; margin: 12px auto 24px; font-size: 15px; }
+.welcome-farm-illustration { position: relative; height: clamp(190px, 34svh, 270px); overflow: hidden; margin-bottom: 26px; border: 1px solid rgba(128,151,119,.25); border-radius: 22px; background: linear-gradient(180deg, #b9d8e2 0%, #e8e8d0 66%, #e0bd7d 100%); box-shadow: inset 0 -20px 35px rgba(98,120,82,.08); }
+.welcome-farm-sun { position: absolute; z-index: 0; top: 47px; left: calc(50% - 34px); width: 68px; height: 68px; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #fff4c5, #f1c66d 75%); box-shadow: 0 0 0 12px rgba(241,198,109,.18), 0 0 46px 18px rgba(247,204,117,.27); animation: welcome-sunrise 1s cubic-bezier(.2,.75,.3,1) both; }
+.welcome-farm-cloud { position: absolute; z-index: 1; width: 58px; height: 16px; border-radius: 99px; background: rgba(255,255,255,.66); filter: drop-shadow(0 3px 5px rgba(75,105,115,.08)); animation: welcome-cloud-arrive 1.3s ease-out both; }
+.welcome-farm-cloud::before,.welcome-farm-cloud::after { position: absolute; bottom: 4px; border-radius: 50%; background: inherit; content: ""; }
+.welcome-farm-cloud::before { left: 12px; width: 23px; height: 23px; }
+.welcome-farm-cloud::after { right: 10px; width: 17px; height: 17px; }
+.welcome-farm-cloud--one { top: 54px; left: 13%; }
+.welcome-farm-cloud--two { top: 88px; right: 15%; transform: scale(.72); animation-delay: 100ms; }
+.welcome-farm-bird { position: absolute; z-index: 1; top: 39%; color: rgba(78,105,90,.7); animation: welcome-bird-arrive 1s ease-out both; }
+.welcome-farm-bird--one { left: 31%; }
+.welcome-farm-bird--two { top: 31%; left: 39%; transform: rotate(-8deg); animation-delay: 90ms; }
+.welcome-farm-hill { position: absolute; right: -8%; bottom: -46%; left: -8%; height: 100%; border-radius: 50% 50% 0 0; }
+.welcome-farm-hill--back { z-index: 1; bottom: -54%; background: linear-gradient(160deg,#b6c9a0,#91b18b); transform: rotate(-5deg); animation: welcome-horizon-rise 850ms ease-out both; }
+.welcome-farm-hill--front { z-index: 2; bottom: -69%; background: linear-gradient(175deg,#83a775,#547e55); transform: rotate(4deg); animation: welcome-horizon-rise 1s 80ms ease-out both; }
+.welcome-field-row { position: absolute; z-index: 3; left: 50%; width: 140%; height: 90px; border-top: 1px solid rgba(238,220,157,.48); border-radius: 50%; transform: translateX(-50%); }
+.welcome-field-row--one { bottom: -46px; }
+.welcome-field-row--two { bottom: -66px; width: 165%; }
+.welcome-field-row--three { bottom: -87px; width: 190%; }
+.welcome-farm-sprout { position: absolute; z-index: 4; bottom: 11px; left: calc(50% - 19px); color: #f7f6ea; filter: drop-shadow(0 2px 2px rgba(38,71,45,.18)); animation: welcome-crop-arrive .85s 120ms ease-out both; }
+.welcome-farm-crop { position: absolute; z-index: 4; bottom: 7px; color: #e2ce8c; filter: drop-shadow(0 2px 2px rgba(38,71,45,.13)); animation: welcome-crop-arrive .9s 180ms ease-out both; }
+.welcome-farm-crop--left { left: 23%; transform: rotate(-13deg); }
+.welcome-farm-crop--right { right: 22%; transform: rotate(12deg); }
+@keyframes welcome-sunrise { from { opacity: .35; transform: translateY(34px) scale(.82); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes welcome-horizon-rise { from { opacity: .55; translate: 0 22px; } to { opacity: 1; translate: 0 0; } }
+@keyframes welcome-cloud-arrive { from { opacity: 0; translate: -18px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes welcome-bird-arrive { from { opacity: 0; translate: -10px 8px; } to { opacity: .7; translate: 0 0; } }
+@keyframes welcome-crop-arrive { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: 0 0; } }
+.welcome-continue { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 10px; padding: 0 19px; border: 0; border-radius: 12px; color: #fff; background: #315d40; font-size: 14px; font-weight: 650; cursor: pointer; transition: background 150ms ease, transform 150ms ease; }
+.welcome-continue:hover { transform: translateY(-1px); background: #274d34; }
+.welcome-continue:focus-visible { outline: 3px solid rgba(49,93,64,.3); outline-offset: 3px; }
+.welcome-burst { position: fixed; z-index: 2; inset: 0; overflow: hidden; pointer-events: none; }
+.welcome-burst-piece { position: absolute; top: 45%; left: 50%; width: 10px; height: 16px; border-radius: 85% 20% 75% 25%; background: var(--burst-color); opacity: 0; filter: drop-shadow(0 2px 2px rgba(56,72,51,.12)); transform: translate(-50%,-50%) scale(.2); animation: welcome-seed-burst 1.25s cubic-bezier(.12,.66,.3,1) var(--burst-delay) both; }
+.welcome-burst-piece:nth-child(3n) { width: 8px; height: 8px; border-radius: 50%; }
+.welcome-burst-piece:nth-child(4n) { width: 7px; height: 13px; border-radius: 75% 25% 70% 30%; }
+@keyframes welcome-seed-burst {
+  0% { opacity: 0; transform: translate(-50%,-50%) scale(.2) rotate(0); }
+  14% { opacity: .95; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--burst-x)),calc(-50% + var(--burst-y))) scale(.8) rotate(var(--burst-rotate)); }
+}
+
+@media (max-width: 480px) {
+  .language-welcome-card { padding: 28px 20px; }
+  .post-language-card { padding: 22px 20px; }
+  .welcome-farm-illustration { height: 190px; margin-bottom: 20px; }
+  .welcome-farm-cloud--one { left: 8%; }
+  .welcome-farm-cloud--two { right: 6%; }
+  .welcome-farm-crop--left { left: 15%; }
+  .welcome-farm-crop--right { right: 14%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-continue { transition: none; }
+  .welcome-burst { display: none; }
+  .welcome-farm-sun,.welcome-farm-cloud,.welcome-farm-bird,.welcome-farm-hill,.welcome-farm-sprout,.welcome-farm-crop { animation: none; }
+}
 
 body {
   margin: 0;

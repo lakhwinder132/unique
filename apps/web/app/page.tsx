@@ -6,7 +6,9 @@ import {
   KeyboardEvent,
   useEffect,
   useRef,
+  type CSSProperties,
 } from "react";
+import { ArrowRight, Bird, Sprout } from "lucide-react";
 
 import ChatUI from "./components/ChatUI";
 import type { WeatherData } from "./services/weather";
@@ -17,6 +19,50 @@ import { detectTextLanguage } from "./services/language";
 import { recordAudio } from "./speech/speechRecorder";
 
 type ChatTurn = { role: "user" | "assistant"; content: string };
+
+const welcomeCopy = {
+  pa: {
+    eyebrow: "\u0A15\u0A3F\u0A38\u0A3E\u0A28 AI \u0A35\u0A3F\u0A71\u0A1A \u0A24\u0A41\u0A39\u0A3E\u0A21\u0A3E \u0A38\u0A3E\u0A17\u0A24 \u0A39\u0A48",
+    title: "\u0A24\u0A41\u0A39\u0A3E\u0A21\u0A47 \u0A16\u0A47\u0A24 \u0A32\u0A08 \u0A39\u0A30 \u0A2E\u0A26\u0A26 \u0A07\u0A71\u0A15 \u0A25\u0A3E\u0A02",
+    intro: "\u0A2B\u0A38\u0A32\u0A3E\u0A02, \u0A2E\u0A4C\u0A38\u0A2E \u0A05\u0A24\u0A47 \u0A16\u0A47\u0A24\u0A40 \u0A26\u0A47 \u0A15\u0A70\u0A2E\u0A3E\u0A02 \u0A32\u0A08 \u0A38\u0A30\u0A32 \u0A38\u0A32\u0A3E\u0A39 \u0A05\u0A24\u0A47 \u0A38\u0A3E\u0A27\u0A28\u0A3E\u0A02 \u0A26\u0A47\u0A16\u0A4B\u0964",
+    button: "\u0A15\u0A3F\u0A38\u0A3E\u0A28 AI \u0A16\u0A4B\u0A32\u0A4B",
+  },
+  hi: {
+    eyebrow: "\u0915\u093F\u0938\u093E\u0928 AI \u092E\u0947\u0902 \u0906\u092A\u0915\u093E \u0938\u094D\u0935\u093E\u0917\u0924 \u0939\u0948",
+    title: "\u0906\u092A\u0915\u0947 \u0916\u0947\u0924 \u0915\u0947 \u0932\u093F\u090F \u090F\u0915 \u0938\u0939\u093E\u092F\u0915 \u0938\u093E\u0925\u0940",
+    intro: "\u092B\u0938\u0932, \u092E\u094C\u0938\u092E \u0914\u0930 \u0916\u0947\u0924\u0940 \u0915\u0947 \u0915\u093E\u092E \u0915\u0947 \u0932\u093F\u090F \u0938\u0930\u0932 \u0938\u0932\u093E\u0939 \u0914\u0930 \u0909\u092A\u092F\u094B\u0917\u0940 \u0938\u093E\u0927\u0928 \u092A\u093E\u090F\u0901\u0964",
+    button: "\u0915\u093F\u0938\u093E\u0928 AI \u0916\u094B\u0932\u0947\u0902",
+  },
+  en: {
+    eyebrow: "Welcome to Kisan AI",
+    title: "A helpful companion for your farm",
+    intro: "Find clear guidance and practical tools for crops, weather, and everyday farm work.",
+    button: "Enter Kisan AI",
+  },
+} as const;
+
+const welcomeBurstPieces = [
+  { x: -190, y: -150, color: "#df9c4b", rotate: -55, delay: 0 },
+  { x: -110, y: -220, color: "#83a976", rotate: 48, delay: 35 },
+  { x: 0, y: -245, color: "#e7bf63", rotate: -28, delay: 70 },
+  { x: 125, y: -205, color: "#79a9a3", rotate: 62, delay: 15 },
+  { x: 220, y: -125, color: "#dc8b68", rotate: -45, delay: 85 },
+  { x: 280, y: -30, color: "#e7bf63", rotate: 75, delay: 45 },
+  { x: 240, y: 95, color: "#83a976", rotate: -65, delay: 110 },
+  { x: 175, y: 185, color: "#df9c4b", rotate: 52, delay: 25 },
+  { x: 75, y: 235, color: "#dc8b68", rotate: -38, delay: 95 },
+  { x: -50, y: 245, color: "#79a9a3", rotate: 68, delay: 55 },
+  { x: -165, y: 195, color: "#e7bf63", rotate: -72, delay: 125 },
+  { x: -250, y: 100, color: "#83a976", rotate: 40, delay: 20 },
+  { x: -285, y: -20, color: "#dc8b68", rotate: -50, delay: 75 },
+  { x: -230, y: -120, color: "#79a9a3", rotate: 58, delay: 40 },
+  { x: -95, y: -100, color: "#e7bf63", rotate: 32, delay: 100 },
+  { x: 95, y: -95, color: "#df9c4b", rotate: -42, delay: 60 },
+  { x: 155, y: 20, color: "#83a976", rotate: 70, delay: 130 },
+  { x: 80, y: 110, color: "#dc8b68", rotate: -60, delay: 30 },
+  { x: -80, y: 115, color: "#79a9a3", rotate: 44, delay: 90 },
+  { x: -155, y: 15, color: "#df9c4b", rotate: -35, delay: 50 },
+] as const;
 
 import "./app.css";
 
@@ -106,45 +152,15 @@ function cleanTextForSpeech(text: string) {
     .replace(/[*#>_~-]/g, " ");
 }
 
-async function speakWithDeviceVoice(text: string, language: string, signal: AbortSignal) {
-  const synthesis = window.speechSynthesis;
-  if (!synthesis) {
-    throw new Error("Speech playback is not available in this browser.");
-  }
+type SpeechLanguage = "pa" | "hi" | "en";
 
-  const findVoice = () => synthesis.getVoices().find((candidate) =>
-    candidate.lang.toLowerCase().split("-")[0] === language.toLowerCase()
-  );
-  let voice = findVoice();
-  if (!voice) {
-    await awaitVoiceList(synthesis);
-    voice = findVoice();
-  }
-  if (!voice) {
-    const languageName = new Intl.DisplayNames(["en"], { type: "language" }).of(language) ?? language;
-    throw new Error(`This device does not have a ${languageName} voice installed.`);
-  }
-
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.voice = voice;
-  utterance.lang = voice.lang;
-
-  return new Promise<void>((resolve, reject) => {
-    const finish = (error?: Error) => {
-      signal.removeEventListener("abort", handleAbort);
-      if (error) reject(error);
-      else resolve();
-    };
-    const handleAbort = () => {
-      synthesis.cancel();
-      finish();
-    };
-
-    utterance.onend = () => finish();
-    utterance.onerror = () => finish(new Error("Device speech playback failed."));
-    signal.addEventListener("abort", handleAbort, { once: true });
-    synthesis.speak(utterance);
-  });
+function getSupportedSpeechLanguage(code: string | undefined, fallback: string): SpeechLanguage {
+  const normalized = code?.trim().toLowerCase().split(/[-_]/)[0] ?? "";
+  if (["pa", "pan", "pnb", "punjabi"].includes(normalized)) return "pa";
+  if (["hi", "hin", "hindi"].includes(normalized)) return "hi";
+  if (["en", "eng", "english"].includes(normalized)) return "en";
+  if (["pa", "hi", "en"].includes(fallback)) return fallback as SpeechLanguage;
+  return "en";
 }
 
 function createProgressiveSpeech(language: string, signal: AbortSignal, onFirstAudio: (elapsedMs: number) => void) {
@@ -212,16 +228,6 @@ function takeCompleteSpeechSentences(text: string) {
   return { complete, remainder: text.slice(complete.length) };
 }
 
-function awaitVoiceList(synthesis: SpeechSynthesis) {
-  return new Promise<void>((resolve) => {
-    const timeout = window.setTimeout(resolve, 1500);
-    synthesis.addEventListener("voiceschanged", () => {
-      window.clearTimeout(timeout);
-      resolve();
-    }, { once: true });
-  });
-}
-
 export default function App() {
   // ============================================
   // EXISTING CHAT STATES
@@ -251,6 +257,7 @@ export default function App() {
   const [speechLanguageChoice, setSpeechLanguageChoice] = useState("auto");
   const [uiLanguage, setUiLanguage] = useState<"pa" | "hi" | "en" | null>(null);
   const [languageInitialized, setLanguageInitialized] = useState(false);
+  const [welcomePending, setWelcomePending] = useState(false);
   const [language, setLanguage] = useState("");
   const [speaking, setSpeaking] = useState(false);
   const [speechError, setSpeechError] = useState("");
@@ -375,7 +382,7 @@ export default function App() {
       ? new AbortController()
       : null;
     const progressiveSpeech = progressiveController
-      ? createProgressiveSpeech(voiceLanguage ?? "en", progressiveController.signal, (firstAudioMs) => {
+      ? createProgressiveSpeech(getSupportedSpeechLanguage(voiceLanguage, uiLanguage ?? "en"), progressiveController.signal, (firstAudioMs) => {
         console.info("[speech-timing] first audio", { firstAudioMs });
       })
       : null;
@@ -623,12 +630,10 @@ export default function App() {
     const speechStartedAt = performance.now();
     try {
       const cleanedText = cleanTextForSpeech(text);
-      const speechLanguage = detectedLanguage || detectTextLanguage(cleanedText)?.code || "en";
-      if (!["pa", "hi", "en"].includes(speechLanguage)) {
-        await speakWithDeviceVoice(cleanedText, speechLanguage, controller.signal);
-        setSpeaking(false);
-        return;
-      }
+      const speechLanguage = getSupportedSpeechLanguage(
+        detectedLanguage || detectTextLanguage(cleanedText)?.code,
+        uiLanguage ?? "en",
+      );
 
       const result = await fetch("/api/speech/tts", {
         method: "POST",
@@ -697,12 +702,53 @@ export default function App() {
   return (
     !languageInitialized ? (
       <main className="app-startup" aria-label="Loading Kisan AI">
-        <span aria-hidden="true">🌾</span>
+        <Sprout size={34} aria-hidden="true" />
+      </main>
+    ) : welcomePending && uiLanguage !== null ? (
+      <main className="language-welcome post-language-welcome" lang={uiLanguage}>
+        <div className="welcome-burst" aria-hidden="true">
+          {welcomeBurstPieces.map((piece, index) => (
+            <span
+              key={index}
+              className="welcome-burst-piece"
+              style={{
+                "--burst-x": `${piece.x}px`,
+                "--burst-y": `${piece.y}px`,
+                "--burst-color": piece.color,
+                "--burst-rotate": `${piece.rotate}deg`,
+                "--burst-delay": `${piece.delay}ms`,
+              } as CSSProperties}
+            />
+          ))}
+        </div>
+        <section className="language-welcome-card post-language-card" aria-labelledby="post-language-title">
+          <div className="welcome-farm-illustration" aria-hidden="true">
+            <span className="welcome-farm-cloud welcome-farm-cloud--one" />
+            <span className="welcome-farm-cloud welcome-farm-cloud--two" />
+            <Bird className="welcome-farm-bird welcome-farm-bird--one" size={19} />
+            <Bird className="welcome-farm-bird welcome-farm-bird--two" size={14} />
+            <span className="welcome-farm-sun" />
+            <span className="welcome-farm-hill welcome-farm-hill--back" />
+            <span className="welcome-farm-hill welcome-farm-hill--front" />
+            <span className="welcome-field-row welcome-field-row--one" />
+            <span className="welcome-field-row welcome-field-row--two" />
+            <span className="welcome-field-row welcome-field-row--three" />
+            <Sprout className="welcome-farm-crop welcome-farm-crop--left" size={28} strokeWidth={1.6} />
+            <Sprout className="welcome-farm-sprout" size={38} strokeWidth={1.5} />
+            <Sprout className="welcome-farm-crop welcome-farm-crop--right" size={31} strokeWidth={1.6} />
+          </div>
+          <p className="language-welcome-kicker">{welcomeCopy[uiLanguage].eyebrow}</p>
+          <h1 id="post-language-title">{welcomeCopy[uiLanguage].title}</h1>
+          <p className="language-welcome-intro">{welcomeCopy[uiLanguage].intro}</p>
+          <button className="welcome-continue" type="button" onClick={() => setWelcomePending(false)}>
+            <span>{welcomeCopy[uiLanguage].button}</span><ArrowRight size={18} aria-hidden="true" />
+          </button>
+        </section>
       </main>
     ) : uiLanguage === null ? (
       <main className="language-welcome" lang="en">
         <section className="language-welcome-card" aria-labelledby="language-welcome-title">
-          <span className="language-welcome-mark" aria-hidden="true">🌾</span>
+          <span className="language-welcome-mark" aria-hidden="true"><Sprout size={34} /></span>
           <p className="language-welcome-kicker">Kisan AI</p>
           <h1 id="language-welcome-title">Choose your language</h1>
           <p className="language-welcome-hint">ਭਾਸ਼ਾ ਚੁਣੋ <span aria-hidden="true">·</span> भाषा चुनें</p>
@@ -710,6 +756,7 @@ export default function App() {
             {(["pa", "hi", "en"] as const).map((choice) => (
               <button key={choice} type="button" onClick={() => {
                 setUiLanguage(choice);
+                setWelcomePending(true);
                 try { window.localStorage.setItem("sarc-ui-language-v1", choice); } catch { /* The choice lasts for this visit. */ }
               }}>
                 <strong>{choice === "pa" ? "ਪੰਜਾਬੀ" : choice === "hi" ? "हिन्दी" : "English"}</strong>
