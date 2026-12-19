@@ -16,7 +16,7 @@ test("loads installed models from the official tags endpoint", async () => {
     );
     assert.equal(requestedUrl, "http://52.66.158.201:11434/api/tags");
   } finally {
-    globalThis.fetch =  originalFetch;
+    globalThis.fetch =   originalFetch;
   }
 });
 
