@@ -249,6 +249,7 @@ export default function App() {
   const [listening, setListening] = useState(false);
   const [voiceMode, setVoiceMode] = useState(false);
   const [speechLanguageChoice, setSpeechLanguageChoice] = useState("auto");
+  const [uiLanguage, setUiLanguage] = useState<"pa" | "hi" | "en" | null>(null);
   const [language, setLanguage] = useState("");
   const [speaking, setSpeaking] = useState(false);
   const [speechError, setSpeechError] = useState("");
@@ -270,6 +271,17 @@ export default function App() {
     speechRequestController.current?.abort();
     speechController.current?.abort();
     voiceModeRef.current = false;
+  }, []);
+
+  useEffect(() => {
+    try {
+      const savedUiLanguage = window.localStorage.getItem("sarc-ui-language-v1");
+      if (savedUiLanguage === "pa" || savedUiLanguage === "hi" || savedUiLanguage === "en") {
+        setUiLanguage(savedUiLanguage);
+      }
+    } catch {
+      // Keep the language chooser available when browser storage is disabled.
+    }
   }, []);
 
   useEffect(() => {
@@ -680,7 +692,27 @@ export default function App() {
   // ============================================
 
   return (
-    <ChatUI
+    uiLanguage === null ? (
+      <main className="language-welcome" lang="en">
+        <section className="language-welcome-card" aria-labelledby="language-welcome-title">
+          <span className="language-welcome-mark" aria-hidden="true">🌾</span>
+          <p className="language-welcome-kicker">Kisan AI</p>
+          <h1 id="language-welcome-title">Choose your language</h1>
+          <p className="language-welcome-hint">ਭਾਸ਼ਾ ਚੁਣੋ <span aria-hidden="true">·</span> भाषा चुनें</p>
+          <div className="language-welcome-options">
+            {(["pa", "hi", "en"] as const).map((choice) => (
+              <button key={choice} type="button" onClick={() => {
+                setUiLanguage(choice);
+                try { window.localStorage.setItem("sarc-ui-language-v1", choice); } catch { /* The choice lasts for this visit. */ }
+              }}>
+                <strong>{choice === "pa" ? "ਪੰਜਾਬੀ" : choice === "hi" ? "हिन्दी" : "English"}</strong>
+                <span>{choice === "pa" ? "Punjabi" : choice === "hi" ? "Hindi" : "Continue in English"}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      </main>
+    ) : <ChatUI
       prompt={prompt}
       submittedPrompt={submittedPrompt}
       conversation={conversation}
@@ -701,6 +733,7 @@ export default function App() {
       listening={listening}
       voiceMode={voiceMode}
       language={language || (prompt.trim().length >= 10 ? detectTextLanguage(prompt)?.code ?? "" : "")}
+      uiLanguage={uiLanguage}
       speaking={speaking}
       speechError={speechError}
       onSpeak={() => handleSpeak()}

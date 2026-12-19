@@ -1,0 +1,49 @@
+.learn-page { display: block; background: linear-gradient(155deg,#eaf1e8 0%,#f5f3e9 46%,#edf2ed 100%); }
+.youtube-learn-feed { width: min(100%,960px); margin: 0 auto; padding: clamp(15px,3vw,28px); border: 1px solid rgba(81,112,79,.16); border-radius: 24px; background: rgba(255,255,250,.82); box-shadow: 0 18px 50px rgba(45,75,50,.09); }
+.youtube-learn-heading { display:flex; align-items:center; gap:14px; }
+.youtube-learn-heading-mark { display:grid; width:52px; height:52px; flex:none; place-items:center; border-radius:17px; color:#fff; background:linear-gradient(145deg,#cd5942,#a7352c); box-shadow:0 8px 16px rgba(151,57,45,.2); }
+.youtube-learn-heading-copy { min-width:0; flex:1; }
+.youtube-learn-heading-copy p { margin:0 0 5px; color:#a35840; font-size:10px; font-weight:800; letter-spacing:.12em; }
+.youtube-learn-heading-copy h2 { margin:0; color:#304b37; font-family:Georgia,"Times New Roman",serif; font-size:clamp(22px,3vw,30px); line-height:1.15; }
+.youtube-learn-heading-copy > span { display:block; margin-top:5px; color:#6d7c6c; font-size:13px; }
+.youtube-feed-refresh { display:grid; width:42px; height:42px; flex:none; place-items:center; border:1px solid #dfe8da; border-radius:14px; color:#537858; background:#f5f8f0; cursor:pointer; transition:transform .2s,background .2s; }
+.youtube-feed-refresh:hover { transform:rotate(-15deg); background:#eaf2e5; }
+.youtube-feed-refresh:disabled { opacity:.55; cursor:wait; }
+.youtube-feed-refresh:focus-visible,.youtube-language-filters button:focus-visible,.youtube-feed-error button:focus-visible,.youtube-video-card:focus-visible,.youtube-channel-link:focus-visible { outline:3px solid #b78643; outline-offset:3px; }
+.youtube-feed-refresh .is-spinning { animation:youtube-spin 1s linear infinite; }
+.youtube-source-row { display:flex; align-items:center; gap:10px; margin-top:21px; padding:12px 14px; border:1px solid #dce9d9; border-radius:15px; background:linear-gradient(100deg,#eff6eb,#f9fbf4); }
+.youtube-source-check { display:grid; width:30px; height:30px; flex:none; place-items:center; border-radius:50%; color:#fff; background:#568159; font-weight:800; }
+.youtube-source-row > span:nth-child(2) { display:grid; gap:2px; min-width:0; }
+.youtube-source-row strong { overflow:hidden; color:#36563c; font-size:13px; text-overflow:ellipsis; white-space:nowrap; }
+.youtube-source-row small { color:#7c8977; font-size:11px; }
+.youtube-verified-badge { margin-left:auto; padding:6px 9px; border:1px solid #d4e2cd; border-radius:99px; color:#4c744f; background:#fff; font-size:10px; font-weight:700; white-space:nowrap; }
+.youtube-feed-stale,.youtube-feed-error { margin:12px 0 0; padding:10px 12px; border-radius:12px; color:#715d35; background:#fff5dc; font-size:12px; line-height:1.5; }
+.youtube-feed-error { display:flex; align-items:center; justify-content:space-between; gap:12px; color:#75493d; background:#fff0e9; }
+.youtube-feed-error p { margin:0; }
+.youtube-feed-error button { flex:none; padding:7px 11px; border:1px solid #e9cfc1; border-radius:9px; color:#804434; background:#fffaf6; font-weight:700; cursor:pointer; }
+.youtube-feed-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:20px 0 11px; }
+.youtube-feed-toolbar h3 { margin:0; color:#3b5540; font-size:15px; }
+.youtube-language-filters { display:flex; max-width:100%; gap:4px; padding:4px; overflow-x:auto; border:1px solid #e4e9de; border-radius:99px; background:#f8f9f4; }
+.youtube-language-filters button { min-height:31px; padding:0 11px; border:0; border-radius:99px; color:#687668; background:transparent; font-size:11px; font-weight:650; white-space:nowrap; cursor:pointer; }
+.youtube-language-filters button.is-active { color:#fff; background:#466c4e; box-shadow:0 2px 7px rgba(55,91,61,.2); }
+.youtube-video-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+.youtube-video-card { min-width:0; overflow:hidden; border:1px solid #e1e8dc; border-radius:16px; color:inherit; background:#fff; box-shadow:0 5px 15px rgba(42,68,46,.05); text-decoration:none; transition:transform .2s,box-shadow .2s; }
+.youtube-video-card:hover { transform:translateY(-3px); box-shadow:0 12px 25px rgba(42,68,46,.12); }
+.youtube-video-thumbnail { position:relative; display:grid; aspect-ratio:16/9; place-items:center; background-position:center; background-size:cover; }
+.youtube-video-play { display:grid; width:52px; height:52px; place-items:center; border:1px solid rgba(255,255,255,.65); border-radius:50%; color:#fff; background:rgba(160,54,42,.9); box-shadow:0 4px 18px rgba(0,0,0,.2); transition:transform .2s; }
+.youtube-video-card:hover .youtube-video-play { transform:scale(1.1); }
+.youtube-video-open { position:absolute; right:8px; bottom:8px; display:inline-flex; align-items:center; gap:5px; padding:6px 8px; border:1px solid rgba(255,255,255,.25); border-radius:99px; color:#fff; background:rgba(20,34,24,.72); font-size:9px; font-weight:650; }
+.youtube-video-details { display:grid; gap:7px; padding:12px 13px 13px; }
+.youtube-video-details strong { display:-webkit-box; overflow:hidden; color:#344b38; font-size:13px; line-height:1.45; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+.youtube-video-details > span { color:#839080; font-size:10px; }
+.youtube-video-skeleton { overflow:hidden; border:1px solid #e2e8df; border-radius:16px; background:#fff; }
+.youtube-video-skeleton > span { display:block; aspect-ratio:16/9; background:linear-gradient(100deg,#e9eee6 20%,#f7f8f3 40%,#e9eee6 60%); background-size:200% 100%; animation:youtube-shimmer 1.4s ease-in-out infinite; }
+.youtube-video-skeleton i,.youtube-video-skeleton b { display:block; height:10px; margin:12px; border-radius:8px; background:#edf0e9; }
+.youtube-video-skeleton b { width:56%; margin-top:8px; }
+.youtube-feed-empty { padding:22px 12px; border:1px dashed #d9e2d5; border-radius:14px; color:#71816e; text-align:center; font-size:13px; }
+.youtube-channel-link { display:flex; width:max-content; align-items:center; gap:7px; margin:16px auto 0; padding:9px 13px; border:1px solid #dce7d7; border-radius:99px; color:#476d4b; background:#f8fbf5; font-size:12px; font-weight:700; text-decoration:none; }
+.youtube-channel-link:hover { background:#edf5e8; }
+@keyframes youtube-spin { to { transform:rotate(360deg); } }
+@keyframes youtube-shimmer { to { background-position:-200% 0; } }
+@media(max-width:620px) { .youtube-learn-feed { padding:14px; border-radius:19px; } .youtube-source-row { margin-top:15px; } .youtube-verified-badge { padding:5px 7px; font-size:9px; } .youtube-feed-toolbar { align-items:flex-start; flex-direction:column; } .youtube-language-filters { width:100%; } .youtube-language-filters button { flex:1; padding:0 8px; } .youtube-video-grid { grid-template-columns:1fr; gap:11px; } .youtube-video-card { display:grid; grid-template-columns:minmax(112px,.82fr) minmax(0,1fr); align-items:center; } .youtube-video-thumbnail { height:100%; min-height:100px; aspect-ratio:auto; } .youtube-video-play { width:40px; height:40px; } .youtube-video-open { display:none; } .youtube-video-details { gap:6px; padding:11px; } .youtube-video-details strong { font-size:12px; } .youtube-video-details > span { font-size:9px; } }
+@media(prefers-reduced-motion:reduce) { .youtube-feed-refresh,.youtube-video-card,.youtube-video-play { transition:none; } .youtube-feed-refresh .is-spinning,.youtube-video-skeleton > span { animation:none; } }

@@ -7,14 +7,14 @@ test("loads installed models from the official tags endpoint", async () => {
   let requestedUrl = "";
   globalThis.fetch = async (url) => {
     requestedUrl = String(url);
-    return Response.json({ models: [{ name: "qwen3:1.7b" }, { name: "llama3" }] });
+    return Response.json({ models: [{ name: "punjabi-farmer:latest" }, { name: "llama3" }] });
   };
   try {
     assert.deepEqual(
-      await listDirectOllamaModels("http://3.7.252.21:11434/"),
-      [{ name: "qwen3:1.7b" }, { name: "llama3" }],
+      await listDirectOllamaModels("http://52.66.158.201:11434/"),
+      [{ name: "punjabi-farmer:latest" }, { name: "llama3" }],
     );
-    assert.equal(requestedUrl, "http://3.7.252.21:11434/api/tags");
+    assert.equal(requestedUrl, "http://52.66.158.201:11434/api/tags");
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -41,12 +41,12 @@ test("sends a selected model to generate and emits partial NDJSON responses", as
   try {
     const result = await generateDirectOllama({
       baseUrl: "http://ollama.test:11434/",
-      model: "qwen3:1.7b",
+      model: "punjabi-farmer:latest",
       prompt: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ",
       onChunk: (text) => updates.push(text),
     });
     assert.deepEqual(JSON.parse(requestBody), {
-      model: "qwen3:1.7b",
+      model: "punjabi-farmer:latest",
       prompt: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ",
       stream: true,
     });

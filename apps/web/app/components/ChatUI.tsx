@@ -5,7 +5,7 @@ import "./kisan-chat.css";
 
 import ReactMarkdown from "react-markdown";
 import { BatteryDisplay } from "./HomeStatusPanel";
-import { ChangeEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
+import { ChangeEvent, KeyboardEvent, TouchEvent, useEffect, useRef, useState } from "react";
 import {
   AudioLines,
   BookOpenText,
@@ -25,6 +25,7 @@ import DiscoveryPages from "./DiscoveryPages";
 import type { WeatherData } from "../services/weather";
 
 type ChatUIProps = {
+  uiLanguage: "pa" | "hi" | "en";
   conversation: Array<{ role: "user" | "assistant"; content: string }>;
   prompt: string;
   submittedPrompt: string;
@@ -134,6 +135,7 @@ const fieldDayCopy = {
 } as const;
 
 export default function ChatUI({
+  uiLanguage,
   prompt,
   submittedPrompt,
   conversation,
@@ -160,6 +162,7 @@ export default function ChatUI({
 }: ChatUIProps) {
   const messagesContainerRef = useRef<HTMLElement>(null);
   const featureTrackRef = useRef<HTMLDivElement>(null);
+  const pageSwipeStartRef = useRef<{ x: number; y: number; target: EventTarget | null } | null>(null);
   const shouldAutoScrollRef = useRef(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [cropGuideStep, setCropGuideStep] = useState<"closed" | "crop" | "symptom">("closed");
@@ -172,18 +175,14 @@ export default function ChatUI({
   const [isOnline, setIsOnline] = useState(true);
   const [slowConnection, setSlowConnection] = useState(false);
   const [activePage, setActivePage] = useState(0);
-  const selectedUiLanguage = speechLanguageChoice === "auto" ? language : speechLanguageChoice;
-  const uiLanguage: "pa" | "hi" | "en" = selectedUiLanguage === "hi" || selectedUiLanguage === "en"
-    ? selectedUiLanguage
-    : "pa";
   const copy = interfaceCopy[uiLanguage === "hi" ? "hi" : uiLanguage === "en" ? "en" : "pa"];
   const connectionCopy = connectionStatusCopy[uiLanguage];
   const fieldCopy = fieldDayCopy[uiLanguage];
   const featureTabs = uiLanguage === "pa"
-    ? [{ label: "ਗੱਲਬਾਤ", icon: "💬" }, { label: "ਅੱਜ", icon: "☀️" }, { label: "ਭਾਈਚਾਰਾ", icon: "🤝" }, { label: "ਜ਼ਿੰਦਗੀ", icon: "🏠" }]
+    ? [{ label: "\u0A17\u0A71\u0A32\u0A2C\u0A3E\u0A24", icon: "\u{1F4AC}" }, { label: "\u0A05\u0A71\u0A1C", icon: "\u2600" }, { label: "\u0A38\u0A3F\u0A71\u0A16\u0A4B", icon: "\u{1F4DA}" }, { label: "\u0A1C\u0A3C\u0A3F\u0A70\u0A26\u0A17\u0A40", icon: "\u{1F3E0}" }]
     : uiLanguage === "hi"
-      ? [{ label: "चैट", icon: "💬" }, { label: "आज", icon: "☀️" }, { label: "समुदाय", icon: "🤝" }, { label: "ज़िंदगी", icon: "🏠" }]
-      : [{ label: "Chat", icon: "💬" }, { label: "Today", icon: "☀️" }, { label: "Community", icon: "🤝" }, { label: "Life", icon: "🏠" }];
+      ? [{ label: "\u091A\u0948\u091F", icon: "\u{1F4AC}" }, { label: "\u0906\u091C", icon: "\u2600" }, { label: "\u0938\u0940\u0916\u0947\u0902", icon: "\u{1F4DA}" }, { label: "\u091C\u093C\u093F\u0902\u0926\u0917\u0940", icon: "\u{1F3E0}" }]
+      : [{ label: "Chat", icon: "\u{1F4AC}" }, { label: "Today", icon: "\u2600" }, { label: "Learn", icon: "\u{1F4DA}" }, { label: "Life", icon: "\u{1F3E0}" }];
   const serviceUnavailable = /could not connect to ollama|could not be reached|fetch failed|timed out|network error/i.test(chatError);
   const friendlyChatError = !isOnline ? connectionCopy.offline : serviceUnavailable ? connectionCopy.unavailable : chatError;
 
@@ -319,6 +318,24 @@ export default function ChatUI({
     setActivePage(Math.round(track.scrollLeft / Math.max(1, track.clientWidth)));
   };
 
+  const finishPageSwipe = (event: TouchEvent<HTMLDivElement>) => {
+    const start = pageSwipeStartRef.current;
+    pageSwipeStartRef.current = null;
+    const touch = event.changedTouches[0];
+    if (!start || !touch) return;
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+    if (Math.abs(deltaX) < 56 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
+
+    const track = featureTrackRef.current;
+    let element = start.target instanceof HTMLElement ? start.target : null;
+    while (element && element !== track) {
+      if ((element.scrollWidth > element.clientWidth + 8) && /auto|scroll/.test(getComputedStyle(element).overflowX)) return;
+      element = element.parentElement;
+    }
+    goToPage(Math.max(0, Math.min(featureTabs.length - 1, activePage + (deltaX < 0 ? 1 : -1))));
+  };
+
   return (
     <div className={`chat-app${sidebarOpen ? " sidebar-open" : ""}${listening ? " is-listening" : ""}${send ? " is-processing" : ""}${speaking ? " is-speaking" : ""}${speechError ? " has-speech-error" : ""}`} lang={uiLanguage}>
       <button className="sidebar-scrim" type="button" aria-label="Close navigation menu" onClick={() => setSidebarOpen(false)} tabIndex={sidebarOpen ? 0 : -1} />
@@ -372,7 +389,9 @@ export default function ChatUI({
           </div>
         </header>
 
-        <div className="feature-track" ref={featureTrackRef} onScroll={updateActivePage}>
+        <div className="feature-track" ref={featureTrackRef} onScroll={updateActivePage}
+          onTouchStart={(event) => { const touch = event.touches[0]; if (touch) pageSwipeStartRef.current = { x: touch.clientX, y: touch.clientY, target: event.target }; }}
+          onTouchEnd={finishPageSwipe} onTouchCancel={() => { pageSwipeStartRef.current = null; }}>
         <main ref={messagesContainerRef} className="chat-messages feature-page chat-page" onScroll={(event) => {
           const container = event.currentTarget;
           shouldAutoScrollRef.current = container.scrollHeight - container.scrollTop - container.clientHeight < 96;
