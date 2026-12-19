@@ -250,6 +250,7 @@ export default function App() {
   const [voiceMode, setVoiceMode] = useState(false);
   const [speechLanguageChoice, setSpeechLanguageChoice] = useState("auto");
   const [uiLanguage, setUiLanguage] = useState<"pa" | "hi" | "en" | null>(null);
+  const [languageInitialized, setLanguageInitialized] = useState(false);
   const [language, setLanguage] = useState("");
   const [speaking, setSpeaking] = useState(false);
   const [speechError, setSpeechError] = useState("");
@@ -281,6 +282,8 @@ export default function App() {
       }
     } catch {
       // Keep the language chooser available when browser storage is disabled.
+    } finally {
+      setLanguageInitialized(true);
     }
   }, []);
 
@@ -692,7 +695,11 @@ export default function App() {
   // ============================================
 
   return (
-    uiLanguage === null ? (
+    !languageInitialized ? (
+      <main className="app-startup" aria-label="Loading Kisan AI">
+        <span aria-hidden="true">🌾</span>
+      </main>
+    ) : uiLanguage === null ? (
       <main className="language-welcome" lang="en">
         <section className="language-welcome-card" aria-labelledby="language-welcome-title">
           <span className="language-welcome-mark" aria-hidden="true">🌾</span>

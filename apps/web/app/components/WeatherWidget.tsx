@@ -625,13 +625,16 @@ export default function WeatherWidget({ onWeatherLoaded, onLocationSelected, lan
   }, []);
 
   useEffect(() => {
-    const timeline = forecastTimelineRef.current;
-    const currentHour = currentHourRef.current;
-    if (!timeline || !currentHour) return;
-    timeline.scrollTo({
-      left: currentHour.offsetLeft - timeline.offsetLeft - timeline.clientWidth / 2 + currentHour.clientWidth / 2,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    const frame = window.requestAnimationFrame(() => {
+      const timeline = forecastTimelineRef.current;
+      const currentHour = currentHourRef.current;
+      if (!timeline || !currentHour || timeline.clientWidth === 0) return;
+      timeline.scrollTo({
+        left: currentHour.offsetLeft - timeline.offsetLeft - timeline.clientWidth / 2 + currentHour.clientWidth / 2,
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
     });
+    return () => window.cancelAnimationFrame(frame);
   }, [weather]);
 
   useEffect(() => {
@@ -947,7 +950,21 @@ export default function WeatherWidget({ onWeatherLoaded, onLocationSelected, lan
           <details
             ref={weatherDetailsRef}
             className="weather-more-details"
-            onToggle={(event) => setShowWeatherDetails(event.currentTarget.open)}
+            onToggle={(event) => {
+              const isOpen = event.currentTarget.open;
+              setShowWeatherDetails(isOpen);
+              if (isOpen) {
+                window.requestAnimationFrame(() => {
+                  const timeline = forecastTimelineRef.current;
+                  const currentHour = currentHourRef.current;
+                  if (!timeline || !currentHour || timeline.clientWidth === 0) return;
+                  timeline.scrollTo({
+                    left: currentHour.offsetLeft - timeline.offsetLeft - timeline.clientWidth / 2 + currentHour.clientWidth / 2,
+                    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+                  });
+                });
+              }
+            }}
           >
             <summary>{showWeatherDetails
               ? language === "pa" ? "ਵਾਪਸ ਮੌਸਮ ਵਾਲੇ ਮੁੱਖ ਪੰਨੇ ਤੇ" : language === "hi" ? "मौसम के मुख्य पन्ने पर वापस जाएँ" : "Back to farm home"
