@@ -76,6 +76,13 @@ the Next.js process:
 OLLAMA_URL=http://<VM_PUBLIC_IP>:11434
 ```
 
+The server uses `qwen3:1.7b` by default. That exact model tag must appear in
+`ollama list` on the VM's Ollama installation. If the VM has a different model,
+set `OLLAMA_MODEL` to its exact tag in `/etc/ollama-farmer.env`; otherwise pull
+the default model with `ollama pull qwen3:1.7b`. A missing model is reported by
+Ollama as HTTP 404. The app now includes Ollama's error detail in its chat API
+response to distinguish this from an incorrect `OLLAMA_URL`.
+
 ### Direct remote Ollama testing (development only)
 
 The development UI also provides a **Direct remote Ollama (test)** mode. It

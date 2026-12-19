@@ -5,7 +5,7 @@ import { getOllamaChatEndpoint, readOllamaStream } from "./ollama-server";
 import { buildRetrievalQuestion, prepareConversation } from "./conversation";
 
 const SEARCH_SERVICE_URL = process.env.SEARCH_SERVICE_URL ?? "http://3.108.65.156:3001";
-const MODEL = "qwen3:1.7b";
+const MODEL = process.env.OLLAMA_MODEL?.trim() || "qwen3:1.7b";
 const RAG_DEBUG = (process.env.RAG_DEBUG ?? "false").toLowerCase() === "true";
 const RAG_WAIT_BUDGET_MS = 1200;
 const WEB_SEARCH_WAIT_BUDGET_MS = 2000;
@@ -306,11 +306,15 @@ export async function POST(request: NextRequest) {
     timings.ollamaConnectMs = Math.round(performance.now() - ollamaStarted);
 
     if (!upstream.ok) {
-      console.error("[chat]", requestId, `Ollama returned HTTP ${upstream.status} at ${ollamaEndpoint.origin}.`);
+      const upstreamError = await upstream.json().catch(() => null);
+      const detail = isRecord(upstreamError) && typeof upstreamError.error === "string"
+        ? upstreamError.error.slice(0, 500)
+        : "";
+      console.error("[chat]", requestId, `Ollama returned HTTP ${upstream.status} at ${ollamaEndpoint.origin}.`, detail);
       await upstream.body?.cancel().catch(() => undefined);
       releaseRequestListener();
       return NextResponse.json({
-        error: `Ollama returned HTTP ${upstream.status}. The model service may be unavailable.`,
+        error: `Ollama returned HTTP ${upstream.status}${detail ? `: ${detail}` : ". The model service may be unavailable."}`,
       }, { status: 502 });
     }
     const upstreamBody = upstream.body;

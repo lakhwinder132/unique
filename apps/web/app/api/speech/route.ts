@@ -67,12 +67,22 @@ async function bhashiniRequest(payload: unknown, signal?: AbortSignal) {
   }
 
   if (!response.ok) {
+    const detail = extractServiceError(data);
     throw new Error(
-      `BHASHINI returned HTTP ${response.status}.`
+      `BHASHINI returned HTTP ${response.status}${detail ? `: ${detail}` : "."}`
     );
   }
 
   return data;
+}
+
+function extractServiceError(value: unknown): string {
+  if (!value || typeof value !== "object") return "";
+  const record = value as Record<string, unknown>;
+  for (const key of ["error", "errorMessage", "message", "messageText"]) {
+    if (typeof record[key] === "string" && record[key].trim()) return record[key].trim().slice(0, 400);
+  }
+  return "";
 }
 
 /* =========================================================
@@ -243,8 +253,13 @@ async function speechToText(
     typeof transcript !== "string" ||
     !transcript.trim()
   ) {
+    const detail = extractServiceError(output);
+    console.warn("[speech] Bhashini ASR returned no transcript", {
+      outputFields: Object.keys(output),
+      detail: detail || undefined,
+    });
     throw new Error(
-      "BHASHINI ASR returned no transcript."
+      `BHASHINI ASR returned no transcript${detail ? `: ${detail}` : ". Check the configured ASR service and audio format."}`
     );
   }
 
