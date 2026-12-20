@@ -827,7 +827,29 @@ export default function WeatherWidget({ onWeatherLoaded, onLocationSelected, lan
           <input
             id="weather-location"
             value={locationQuery}
-            onChange={(event) => setLocationQuery(event.target.value)}
+            onChange={(event) => {
+              const query = event.target.value;
+              setLocationQuery(query);
+              setError("");
+              if (query.trim().length < 2) { setLocations([]); return; }
+              const controller = beginRequest();
+              const timer = window.setTimeout(async () => {
+                try {
+                  const response = await fetch(`/api/weather/locations?q=${encodeURIComponent(query.trim())}`, { signal: controller.signal });
+                  const data: unknown = await response.json().catch(() => null);
+                  if (requestController.current !== controller) return;
+                  const matches = data && typeof data === "object" && "locations" in data && Array.isArray(data.locations)
+                    ? data.locations.filter(isLocation) : [];
+                  setLocations(matches);
+                } catch (searchError) {
+                  if (!(searchError instanceof Error && searchError.name === "AbortError")) setLocations([]);
+                } finally {
+                  if (requestController.current === controller) { requestController.current = null; setLoading(false); }
+                }
+              }, 250);
+              const abort = controller.abort.bind(controller);
+              controller.abort = () => { window.clearTimeout(timer); abort(); };
+            }}
             placeholder={copy.searchPlaceholder}
             maxLength={80}
             autoComplete="off"

@@ -240,6 +240,7 @@ export default function App() {
   const conversationRef = useRef<ChatTurn[]>([]);
   const [chatError, setChatError] = useState("");
   const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
+  const weatherDataRef = useRef<WeatherData | null>(null);
   const [send, setSend] = useState(false);
   const [chatMode, setChatMode] = useState<"backend" | "direct">("backend");
   const [directModels, setDirectModels] = useState<string[]>([]);
@@ -335,8 +336,8 @@ export default function App() {
 
     const weatherQuestion = weatherQuestionPattern.test(question);
     const weatherContext = weatherQuestion
-      ? weatherData
-        ? buildWeatherContext(weatherData, question)
+      ? (weatherDataRef.current ?? weatherData)
+        ? buildWeatherContext((weatherDataRef.current ?? weatherData)!, question)
         : JSON.stringify({
           status: "unavailable",
           instruction: "No selected-location Open-Meteo data is loaded. Tell the user that weather data is unavailable and ask them to select a location; do not invent current or forecast conditions.",
@@ -792,7 +793,7 @@ export default function App() {
       speechError={speechError}
       onSpeak={() => handleSpeak()}
       onVoiceInput={() => handleVoiceInput()}
-      onWeatherLoaded={setWeatherData}
+      onWeatherLoaded={(weather) => { weatherDataRef.current = weather; setWeatherData(weather); }}
       onLocationSelected={() => undefined}
       speechLanguageChoice={speechLanguageChoice}
       onSpeechLanguageChange={(event) => {
