@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const SEARCH_SERVICE_URL = "http://3.108.65.156:3001";
+const SEARCH_SERVICE_URL = process.env.SEARCH_SERVICE_URL ?? "http://13.204.62.52:3001";
 
 export async function POST(request: NextRequest) {
   let question: unknown;

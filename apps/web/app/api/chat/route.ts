@@ -4,7 +4,7 @@ import { retrieveRagContext, type RagPayload } from "./rag-worker";
 import { getOllamaChatEndpoint, readOllamaStream } from "./ollama-server";
 import { buildRetrievalQuestion, prepareConversation } from "./conversation";
 
-const SEARCH_SERVICE_URL = process.env.SEARCH_SERVICE_URL ?? "http://3.108.65.156:3001";
+const SEARCH_SERVICE_URL = process.env.SEARCH_SERVICE_URL ?? "http://13.204.62.52:3001";
 const MODEL = process.env.OLLAMA_MODEL?.trim() || "qwen3:1.7b";
 const RAG_DEBUG = (process.env.RAG_DEBUG ?? "false").toLowerCase() === "true";
 const RAG_WAIT_BUDGET_MS = 1200;
